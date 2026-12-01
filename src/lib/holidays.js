@@ -136,31 +136,6 @@ export function holidayYears(albums, id) {
 // "Thanksgiving 2026", or "New Year 2027".
 export const holidayName = (h) => `${h.name} ${h.year}`
 
-// ---------- Advent: a photo a day, December 1 to 24 ----------
-// Something to look for each day, for the family's Christmas album.
-export const ADVENT = [
-  'Something red', 'Your front door', 'A window', 'Something warm to drink', 'Lights', 'Something you made',
-  'Hands', 'A tree', 'Something sweet', 'Outside today', 'A favourite ornament', 'Something green',
-  'Wrapping', 'Someone laughing', 'Something old', 'Your table', 'A card or a letter', 'Something that sparkles',
-  'A pet, or a friend', 'Shoes by the door', 'After dark', 'Something cooking', 'Getting ready', 'Christmas Eve',
-]
-
-// Which day of Advent it is (1 to 24), or null.
-export function adventDay(date = today()) {
-  return date.getMonth() === 11 && date.getDate() <= 24 ? date.getDate() : null
-}
-
-// The days of Advent that have a photo: added to the album on that December day.
-// `addedAt` gives when a photo was added (lib/store.js).
-export function adventDone(album, year, addedAt) {
-  const days = new Set()
-  for (const id of album?.imageIds ?? []) {
-    const d = new Date(addedAt(id))
-    if (d.getFullYear() === year && d.getMonth() === 11 && d.getDate() <= 24) days.add(d.getDate())
-  }
-  return days
-}
-
 // ---------- each person's holidays ----------
 // The holidays someone has turned off for themselves (screens/Holidays.jsx):
 // no theme for it on Auto, no card on the front page. Kept on the phone.

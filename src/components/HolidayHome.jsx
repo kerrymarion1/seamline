@@ -5,12 +5,12 @@ import { ReactionFace } from './ReactionFaces'
 import { useCloud } from '../lib/cloud'
 import { refreshFamilyDays, useFamilyDays } from '../lib/familyDays'
 import {
-  ADVENT, adventDay, adventDone, countdown, familyDayAlbumId, familyDayGreeting, familyDayTitle, familyDayToday, holidayAlbum, holidayAlbumId, holidayCandidate, holidayName,
+  countdown, familyDayAlbumId, familyDayGreeting, familyDayTitle, familyDayToday, holidayAlbum, holidayAlbumId, holidayCandidate, holidayName,
   holidayNow, holidayOn, holidayYears, recapNow, today,
 } from '../lib/holidays'
 import { personIn, usePeople } from '../lib/people'
 import { isVideo } from '../lib/images'
-import { addedAt, createFamilyDayAlbum, createHolidayAlbum, deleteAlbum, setAlbumHoliday, useStore } from '../lib/store'
+import { createFamilyDayAlbum, createHolidayAlbum, deleteAlbum, setAlbumHoliday, useStore } from '../lib/store'
 import { useHolidaysOff } from '../lib/theme'
 import { getSyncStatus, knownOnServer, onSyncStatus } from '../lib/sync'
 import { useV2, useV2Everyone } from '../lib/v2'
@@ -113,7 +113,6 @@ export default function HolidayHome({ className = '' }) {
           <span className="holiday-card-go">{makeIt ? 'Make it' : 'Add yours'}</span>
         </button>
       )}
-      {h?.id === 'christmas' && album && <Advent album={album} year={h.year} onAdd={go} />}
       {before.length > 0 && (
         <div className="holiday-before">
           <h3>{h.plural} before</h3>
@@ -146,33 +145,6 @@ export function useRecapAlbum() {
   const album = h ? holidayAlbum(albums, h.id, h.year) : null
   const pics = album ? album.imageIds.filter((id) => images[id] && !isVideo(images[id])) : []
   return pics.length ? { holiday: h, album, pics } : null
-}
-
-// Advent, December 1 to 24: today's thing to look for, and the days so far,
-// each filled once someone has added a photo to the Christmas album that day.
-// On the front page and in the album itself; `onAdd` goes to add one.
-export function Advent({ album, year, onAdd }) {
-  const day = adventDay()
-  if (!day) return null
-  const done = adventDone(album, year, addedAt)
-  return (
-    <div className="advent">
-      <div className="advent-head">
-        <span>
-          <small>Advent · day {day}</small>
-          <b>{ADVENT[day - 1]}</b>
-        </span>
-        {onAdd && <button className="pill-btn" onClick={onAdd}>{done.has(day) ? 'Add another' : "Add today's"}</button>}
-      </div>
-      <ol className="advent-days" aria-label={`${done.size} of the ${day} days so far have a photo`}>
-        {ADVENT.map((what, i) => (
-          <li key={what} className={`${done.has(i + 1) ? 'done' : ''} ${i + 1 === day ? 'today' : ''} ${i + 1 > day ? 'later' : ''}`} title={`${i + 1}: ${what}`}>
-            {i + 1}
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
 }
 
 // A family day, on the day: the greeting with their name (to them, from

@@ -14,7 +14,7 @@ import { setSoundOn, soundOn } from '../lib/sounds'
 import {
   addInvite, answerRequest, avatarOf, createInvite, deleteInvite, fetchMyInvites, renameMember, expiryText, fetchInvites, fetchPeople, fetchUsers, setAvatar, setRole, inviteUrl, setInviteActive, setPinned, unpin, useAllCovers, refreshRequests, removePerson, savePerson, setAutoSync, shareUrl, signOut, stopShare, STORAGE_LIMIT, MEDIA_LIMIT, MEDIA_WARN,
   storageUsed, getCloud, setSetting, setUserName, useCloud, userName, mediaStorageUsed, viewsText,
-  fetchTrash, restoreFromTrash, trashUrl, fetchAdventReminder, setAdventReminder,
+  fetchTrash, restoreFromTrash, trashUrl,
 } from '../lib/cloud'
 import { setV2Mine, useV2, useV2Everyone, useV2Mine } from '../lib/v2'
 import { personIn, refreshPeople, usePeople } from '../lib/people'
@@ -160,7 +160,7 @@ function HugpixTwo() {
       <h2>Hugpix 2</h2>
       <p className="hint">
         The holidays: each one's family album and countdown on the front page, cards made from a photo, the story the Sunday after,
-        a photo a day in Advent, and family birthdays. Try it on this phone, then turn it on for everyone.
+        and family birthdays. Try it on this phone, then turn it on for everyone.
       </p>
       <div className="chips wrap">
         <button className={`chip small ${mine || everyone ? 'on' : ''}`} aria-pressed={mine || everyone} disabled={everyone} onClick={() => setV2Mine(!mine)}>
@@ -173,9 +173,6 @@ function HugpixTwo() {
         )}
       </div>
       {!features.settings && <p className="hint">Turning it on for everyone needs one change to the database first.</p>}
-      {/* The Advent reminder at noon, December 1 to 24 (seamline-advent): off
-          until the admin turns it on (Kerry: "off for now"). */}
-      {features.settings && features.reminders && <AdventSwitch />}
       {asking && !everyone && (
         <div className="confirm-row">
           <p className="hint">Everyone sees Hugpix 2 the next time they open it. You can turn it off again here.</p>
@@ -185,62 +182,6 @@ function HugpixTwo() {
       )}
       {error && <p className="note warn">{error}</p>}
     </section>
-  )
-}
-
-// The admin's switch for the Advent reminder, for everyone.
-function AdventSwitch() {
-  const { settings } = useCloud()
-  const on = settings.advent === true
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-  const flip = async () => {
-    setBusy(true)
-    setError(null)
-    try {
-      await setSetting('advent', !on)
-    } catch (e) {
-      setError(e.message)
-    }
-    setBusy(false)
-  }
-  return (
-    <>
-      <p className="hint">Advent reminders: a notification at noon each day, December 1 to 24, with that day's thing to look for.</p>
-      <div className="chips wrap">
-        <button className={`chip small ${on ? 'on' : ''}`} aria-pressed={on} disabled={busy} onClick={flip}>
-          Advent reminders {on ? 'on' : 'off'}
-        </button>
-      </div>
-      {error && <p className="note warn">{error}</p>}
-    </>
-  )
-}
-
-// Each person's own Advent reminder, once the admin has them on.
-function MyAdvent() {
-  const [on, setOn] = useState(null)
-  const [error, setError] = useState(null)
-  useEffect(() => {
-    fetchAdventReminder().then(setOn).catch(() => setOn(true))
-  }, [])
-  if (on === null) return null
-  const flip = () => {
-    setOn(!on)
-    setAdventReminder(!on).catch((e) => {
-      setOn(on)
-      setError(e.message)
-    })
-  }
-  return (
-    <>
-      <div className="chips wrap">
-        <button className={`chip small ${on ? 'on' : ''}`} aria-pressed={on} onClick={flip}>
-          Advent reminder at noon {on ? 'on' : 'off'}
-        </button>
-      </div>
-      {error && <p className="note warn">{error}</p>}
-    </>
   )
 }
 
@@ -456,7 +397,6 @@ function Notifications({ cloud }) {
       {status === 'on' && !cloud.features.quiet && (
         <button className="secondary block" onClick={toggle} disabled={busy}>Turn off</button>
       )}
-      {status === 'on' && cloud.features.reminders && cloud.settings.advent === true && <MyAdvent />}
       <PauseBar />
     </section>
   )

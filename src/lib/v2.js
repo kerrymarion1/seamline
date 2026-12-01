@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { getCloud, useCloud } from './cloud'
 
 // Hugpix 2: the holidays (the holiday album and countdown on the front page,
-// cards, the recap story, Advent, the holidays page and family days). It
+// cards, the recap story, the holidays page and family days). It
 // stays hidden until the admin turns it on for everyone in Settings (the
 // library's "v2" setting); before that the admin can turn it on for their own
 // phone alone, to try it. Everything it adds checks `useV2()`.

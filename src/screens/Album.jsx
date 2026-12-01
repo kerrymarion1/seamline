@@ -4,7 +4,6 @@ import Icon from '../components/Icon'
 import AlbumChooser from '../components/AlbumChooser'
 import AlbumPhotoPicker from '../components/AlbumPhotoPicker'
 import CardMaker from '../components/CardMaker'
-import { Advent } from '../components/HolidayHome'
 import Avatar from '../components/Avatar'
 import Camera from '../components/Camera'
 import CoverFramer from '../components/CoverFramer'
@@ -809,9 +808,6 @@ export default function Album({ albumId }) {
                 </span>
               )}
             </section>
-          )}
-          {hol?.id === 'christmas' && !selecting && (
-            <Advent album={album} year={album.holiday.year} onAdd={album.holiday.year === new Date().getFullYear() ? () => fileInput.current.click() : null} />
           )}
           {hol && holYears.length > 1 && !selecting && (
             <nav className="chip-line" aria-label="Years">

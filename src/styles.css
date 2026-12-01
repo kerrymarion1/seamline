@@ -5151,31 +5151,6 @@ span.bubble-face:empty { visibility: hidden; }
 .news-story-pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block; }
 .news-story-pic svg { position: absolute; right: -4px; bottom: -4px; padding: 3px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
 
-/* Advent: today's thing to look for, and twenty-four small days. */
-.advent { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--edge); border-radius: 20px; background: var(--surface); }
-.album-body .advent, .screen > .advent { margin: 0 9px 10px; }
-.advent-head { display: flex; align-items: center; gap: 10px; }
-.advent-head > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.advent-head small { color: var(--accent); font-size: 12.5px; font-weight: 700; }
-.advent-head b { font: 400 22px/1.1 'Instrument Serif', serif; }
-.advent-head .pill-btn { flex: none; }
-.advent-days { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin: 0; padding: 0; list-style: none; }
-.advent-days li {
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: 10px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.advent-days li.done { background: var(--accent); color: var(--on-accent); }
-.advent-days li.today { box-shadow: 0 0 0 2px var(--accent); color: var(--text); }
-.advent-days li.today.done { color: var(--on-accent); }
-.advent-days li.later { opacity: 0.4; }
-
 /* ---------- the holidays page (screens/Holidays.jsx) ---------- */
 .holidays-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px calc(32px + env(safe-area-inset-bottom)); }
 .holidays-body > .hint { margin: 0 2px; }

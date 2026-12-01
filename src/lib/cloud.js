@@ -325,21 +325,6 @@ export async function purgeTrash() {
   await supabase.rpc('seamline_purge_trash')
 }
 
-// ---------- reminders ----------
-// The Advent reminder (supabase/functions/seamline-advent): sent only once the
-// admin turns it on (setting "advent"), and then to everyone who hasn't
-// turned it off for themselves (seamline_reminders).
-export async function fetchAdventReminder() {
-  if (!supabase || !state.session || !state.features.reminders) return true
-  const { data } = await supabase.from('seamline_reminders').select('advent').eq('user_id', state.session.user.id).maybeSingle()
-  return data?.advent ?? true
-}
-export async function setAdventReminder(on) {
-  const { error } = await supabase.from('seamline_reminders')
-    .upsert({ user_id: state.session.user.id, library: state.library, advent: on, updated_at: new Date().toISOString() })
-  if (error) throw new Error(error.message)
-}
-
 // Re-read the notes visitors have left on photos in the owner's links.
 export async function refreshComments() {
   if (!supabase || !state.session || !state.features.comments) return
