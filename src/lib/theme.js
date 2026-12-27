@@ -67,18 +67,26 @@ if (!localStorage.getItem(SEASON_RESET)) {
 let season = localStorage.getItem(SEASON_KEY) ?? 'auto'
 if (!SEASONS.some((s) => s.id === season)) season = 'auto'
 
-// Thanksgiving picked by hand ends with Thanksgiving: once Christmas's season
-// starts, a phone on Thanksgiving goes back to Auto (and so to Christmas).
-// Once a year; a look picked after that stays picked.
+// A holiday picked by hand ends with its season: once the next one starts, a
+// phone on Thanksgiving (when Christmas comes) or on Christmas (when New Year
+// comes) goes back to Auto, and so to the new season. Once a season; a look
+// picked after that stays picked.
 {
   const now = new Date()
-  const mark = `hugpix:afterThanksgiving:${now.getFullYear()}`
-  if (seasonHoliday(now)?.id === 'christmas' && !localStorage.getItem(mark)) {
-    if (season === 'thanksgiving') {
-      season = 'auto'
-      localStorage.setItem(SEASON_KEY, 'auto')
+  const due = seasonHoliday(now)?.id
+  // The year the ending holiday belongs to (New Year's season runs into January).
+  const year = now.getFullYear() - (now.getMonth() === 0 ? 1 : 0)
+  const ended = { christmas: ['thanksgiving', 'afterThanksgiving'], newyear: ['christmas', 'afterChristmas'] }[due]
+  if (ended) {
+    const [was, name] = ended
+    const mark = `hugpix:${name}:${year}`
+    if (!localStorage.getItem(mark)) {
+      if (season === was) {
+        season = 'auto'
+        localStorage.setItem(SEASON_KEY, 'auto')
+      }
+      localStorage.setItem(mark, '1')
     }
-    localStorage.setItem(mark, '1')
   }
 }
 

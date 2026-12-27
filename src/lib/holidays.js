@@ -41,18 +41,23 @@ const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 export const holidayIn = (h, year) => ({ ...h, year, day: h.dayOf(year) })
 
 // The holiday whose season it is, or null: each holiday has its month, except
-// that Christmas starts the day after Thanksgiving. The Auto look
-// (lib/theme.js) and the front page's holiday follow this.
+// that Christmas starts the day after Thanksgiving, and New Year the day after
+// Christmas (Kerry, 2026-12-27: "all users should be switched to new years
+// theme"). The Auto look (lib/theme.js) and the front page's holiday follow this.
 export function seasonHoliday(date = today()) {
   const d = startOf(date)
-  const id = d.getMonth() === 10 && d > thanksgiving(d.getFullYear()) ? 'christmas' : HOLIDAYS.find((x) => x.month === d.getMonth())?.id
+  const id = d.getMonth() === 10 && d > thanksgiving(d.getFullYear()) ? 'christmas'
+    : d.getMonth() === 11 && d.getDate() >= 26 ? 'newyear'
+    : HOLIDAYS.find((x) => x.month === d.getMonth())?.id
   return id ? holidayById(id) : null
 }
 
-// The holiday whose season it is, as it falls this year, or null.
+// The holiday whose season it is, as it falls: New Year's, from late
+// December, is next year's.
 export function holidayNow(date = today()) {
   const h = seasonHoliday(date)
-  return h ? holidayIn(h, date.getFullYear()) : null
+  if (!h) return null
+  return holidayIn(h, date.getFullYear() + (h.id === 'newyear' && date.getMonth() === 11 ? 1 : 0))
 }
 
 // Whole days from `date` to the holiday's day (0 on the day, less after).
