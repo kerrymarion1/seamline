@@ -476,7 +476,7 @@ export function Mosaic({ albums, images, who, greet, first, news, onNewAlbum, ba
         </span>
         <Who name={who} />
       </header>
-      <Hello greet={greet} first={first} className="mo-hello" />
+      {!banner?.quiet && <Hello greet={greet} first={first} className="mo-hello" />}
 
       {banner ? (
         <button className="mo-tile mo-hero mo-banner" onClick={() => openBanner(banner)} aria-label="Open the pinned photo">

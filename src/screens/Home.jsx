@@ -307,6 +307,8 @@ export default function Home() {
     ? {
         album: pinnedAlbum,
         id: pin.image,
+        // A cover with words of its own can hide the greeting (Settings > Cover photos).
+        quiet: (cloud.settings?.hideGreeting ?? []).includes(pin.image),
         pic: {
           url: images[pin.image].previewUrl,
           // Framed as a cover, or else as it is for its album.

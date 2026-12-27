@@ -834,17 +834,23 @@ function Layout() {
 // take one off, and a way to add one from the albums (framed first) for any
 // theme, not only the one that is on. Members only; everyone sees the result.
 function ThemeCovers() {
-  const { admin, features, session } = useCloud()
+  const { admin, features, session, settings } = useCloud()
   const images = useStore((s) => s.images)
   const albums = useStore((s) => s.albums)
   const pins = useAllCovers()
   const [asking, setAsking] = useState(null) // the theme whose + was tapped: from the phone, or from an album?
+  const [looking, setLooking] = useState(null) // { season, image }: one cover tapped, for its own choices
   const [adding, setAdding] = useState(null) // the theme a cover is being chosen for
   const [framing, setFraming] = useState(null) // { season, album, id } chosen, being framed
   const [error, setError] = useState(null)
   const fileInput = useRef(null)
   const uploadFor = useRef(null)
   if (!admin || !features.pins) return null
+  // Covers with words of their own hide the front page's greeting (Kerry: the
+  // New Year wallpaper's "Happy New Year 2027" sat under it).
+  const quiet = settings?.hideGreeting ?? []
+  const setQuiet = (image, on) =>
+    setSetting('hideGreeting', on ? [...new Set([...quiet, image])] : quiet.filter((i) => i !== image)).catch((e) => setError(e.message))
 
   // A photo straight from the phone (Kerry: "I should be able to upload it"):
   // it goes into the Wallpapers album, which keeps it online for everyone
@@ -885,7 +891,10 @@ function ThemeCovers() {
               <span className="theme-pics">
                 {list.map((c) => (
                   <span key={c.image} className="theme-pic">
-                    {images[c.image] ? <img src={images[c.image].previewUrl} style={focusStyleOf(c.focus)} alt="" draggable={false} /> : <i />}
+                    <span className="theme-pic-open" role="button" tabIndex={0} aria-label={`${t.name} cover: its choices`} onClick={() => setLooking({ season: t.id, image: c.image })}>
+                      {images[c.image] ? <img src={images[c.image].previewUrl} style={focusStyleOf(c.focus)} alt="" draggable={false} /> : <i />}
+                    </span>
+                    {quiet.includes(c.image) && <small className="theme-quiet" aria-label="Greeting hidden">Aa</small>}
                     <button onClick={() => unpin(c.image, t.id).catch((e) => setError(e.message))} aria-label={`Take this off ${t.name}'s covers`}>
                       <Icon name="close" size={12} />
                     </button>
@@ -908,6 +917,22 @@ function ThemeCovers() {
           e.target.value = ''
         }}
       />
+      <Sheet open={!!looking} onClose={() => setLooking(null)} title={`A cover for ${nameOf(looking?.season)}`} modal>
+        {looking && (
+          <>
+            <p className="hint">The greeting ("Happy New Year, Kerry.") sits over the top of the cover. Hide it for a photo that has words of its own.</p>
+            <div className="chips wrap">
+              <button
+                className={`chip small ${quiet.includes(looking.image) ? '' : 'on'}`}
+                aria-pressed={!quiet.includes(looking.image)}
+                onClick={() => setQuiet(looking.image, !quiet.includes(looking.image))}
+              >
+                Greeting over it {quiet.includes(looking.image) ? 'hidden' : 'shown'}
+              </button>
+            </div>
+          </>
+        )}
+      </Sheet>
       <Sheet open={!!asking} onClose={() => setAsking(null)} title={`A cover for ${nameOf(asking)}`} modal>
         <button
           className="primary block"

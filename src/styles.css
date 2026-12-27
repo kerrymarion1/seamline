@@ -2298,6 +2298,9 @@ img.fade.in { opacity: 1; }
 .theme-pics { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .theme-pic { position: relative; width: 40px; height: 40px; overflow: hidden; border-radius: 10px; background: var(--surface-2); }
 .theme-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.theme-pic-open { display: block; width: 100%; height: 100%; cursor: pointer; }
+/* Marks a cover that hides the greeting. */
+.theme-quiet { position: absolute; left: 2px; bottom: 2px; padding: 0 3px; border-radius: 4px; background: rgb(0 0 0 / 0.65); color: #fff; font-size: 9px; font-weight: 700; text-decoration: line-through; pointer-events: none; }
 .theme-pic button {
   position: absolute;
   top: 0;
@@ -3092,6 +3095,10 @@ img.fade.in { opacity: 1; }
   color: transparent;
 }
 :root[data-season='newyear'] :is(.ed-hello, .mo-hello) b { color: #f5c451; }
+/* On the cover the greeting has a dark outline and shadow (.mo-hello), which
+   show through gradient-filled letters and turn them muddy (Kerry pointed at
+   it): solid gold there instead. */
+:root[data-season='newyear'] .mo-hello em { background: none; color: #f5c451; }
 :root[data-season='july4'] :is(.ed-hello, .mo-hello) em,
 .wl-season[data-s='july4'] .wl-season-hello em {
   font: 800 0.86em/1.1 'Fraunces Variable', 'Instrument Serif', serif;
