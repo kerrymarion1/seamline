@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { navigate } from '../App'
 import AlbumChooser from '../components/AlbumChooser'
 import AlbumPhotoPicker from '../components/AlbumPhotoPicker'
+import Sheet from '../components/Sheet'
+import { importFile } from '../lib/images'
 import CoverFramer from '../components/CoverFramer'
 import Avatar from '../components/Avatar'
 import AvatarFramer from '../components/AvatarFramer'
@@ -14,14 +16,14 @@ import { setSoundOn, soundOn } from '../lib/sounds'
 import {
   addInvite, answerRequest, avatarOf, createInvite, deleteInvite, fetchMyInvites, renameMember, expiryText, fetchInvites, fetchPeople, fetchUsers, setAvatar, setRole, inviteUrl, setInviteActive, setPinned, unpin, useAllCovers, refreshRequests, removePerson, savePerson, setAutoSync, shareUrl, signOut, stopShare, STORAGE_LIMIT, MEDIA_LIMIT, MEDIA_WARN,
   storageUsed, getCloud, setSetting, setUserName, useCloud, userName, mediaStorageUsed, viewsText,
-  fetchTrash, restoreFromTrash, trashUrl,
+  fetchTrash, restoreFromTrash, trashUrl, me,
 } from '../lib/cloud'
 import { setV2Mine, useV2, useV2Everyone, useV2Mine } from '../lib/v2'
 import { personIn, refreshPeople, usePeople } from '../lib/people'
 import { codeMessage, inviteMessage } from '../lib/pitch'
 import PauseBar from '../components/PauseBar'
 import { pushStatus, turnOffPush, turnOnPush } from '../lib/push'
-import { addToAlbum, renameUploader, setCoverFocus, setImportAlbum, useStore } from '../lib/store'
+import { addImages, addToAlbum, createAlbum, renameUploader, setCoverFocus, setImportAlbum, useStore } from '../lib/store'
 import {
   COLOURS, LAYOUTS, SEASONS, setColour, setLayout, setSeason, useActiveSeason, useColour, useLayout, useSeason,
 } from '../lib/theme'
@@ -832,14 +834,36 @@ function Layout() {
 // take one off, and a way to add one from the albums (framed first) for any
 // theme, not only the one that is on. Members only; everyone sees the result.
 function ThemeCovers() {
-  const { admin, features } = useCloud()
+  const { admin, features, session } = useCloud()
   const images = useStore((s) => s.images)
   const albums = useStore((s) => s.albums)
   const pins = useAllCovers()
+  const [asking, setAsking] = useState(null) // the theme whose + was tapped: from the phone, or from an album?
   const [adding, setAdding] = useState(null) // the theme a cover is being chosen for
   const [framing, setFraming] = useState(null) // { season, album, id } chosen, being framed
   const [error, setError] = useState(null)
+  const fileInput = useRef(null)
+  const uploadFor = useRef(null)
   if (!admin || !features.pins) return null
+
+  // A photo straight from the phone (Kerry: "I should be able to upload it"):
+  // it goes into the Wallpapers album, which keeps it online for everyone
+  // (made, as "Cover photos", if there is none), then it's framed as a cover.
+  const upload = async (file) => {
+    const season = uploadFor.current
+    if (!file || !season) return
+    setError(null)
+    try {
+      const record = await importFile(file)
+      addImages([record])
+      const album = albums.find((a) => !a.secret && /wallpaper|cover/i.test(a.name ?? '')) ?? createAlbum('Cover photos', session?.user.id ?? '')
+      addToAlbum(album.id, [record.id], me())
+      setFraming({ season, album, id: record.id })
+      syncNow()
+    } catch (e) {
+      setError(e.message || 'That photo could not be read.')
+    }
+  }
   const themes = SEASONS.filter((s) => s.id !== 'auto')
   const nameOf = (id) => themes.find((t) => t.id === id)?.name ?? ''
   return (
@@ -867,13 +891,44 @@ function ThemeCovers() {
                     </button>
                   </span>
                 ))}
-                <button className="theme-add" onClick={() => setAdding(t.id)} aria-label={`Add a cover for ${t.name}`}><Icon name="plus" size={18} /></button>
+                <button className="theme-add" onClick={() => setAsking(t.id)} aria-label={`Add a cover for ${t.name}`}><Icon name="plus" size={18} /></button>
               </span>
             </li>
           )
         })}
       </ul>
       {error && <p className="note warn">{error}</p>}
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          upload(e.target.files?.[0])
+          e.target.value = ''
+        }}
+      />
+      <Sheet open={!!asking} onClose={() => setAsking(null)} title={`A cover for ${nameOf(asking)}`} modal>
+        <button
+          className="primary block"
+          onClick={() => {
+            uploadFor.current = asking
+            setAsking(null)
+            fileInput.current?.click()
+          }}
+        >
+          Upload from this phone
+        </button>
+        <button
+          className="secondary block"
+          onClick={() => {
+            setAdding(asking)
+            setAsking(null)
+          }}
+        >
+          Choose from an album
+        </button>
+      </Sheet>
       <AlbumPhotoPicker
         open={!!adding}
         onClose={() => setAdding(null)}
