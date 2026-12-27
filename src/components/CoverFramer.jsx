@@ -102,6 +102,26 @@ export default function CoverFramer({ image, at: start, onCancel, onSave }) {
   }
   const wheel = (e) => zoomTo(at.z * Math.exp(-e.deltaY * 0.0015))
 
+  // What's saved is where to anchor the photo (CSS object-position), and a
+  // narrower frame reads that very differently: "far right" on a computer's
+  // wide cover is the right edge on a phone's. So the middle of the window is
+  // what's kept, worked out for a phone's cover (about as wide as tall), on
+  // each side a phone can move along; the other side stays as framed here.
+  // Framed on a phone it comes out the same. (Kerry, 2026-12-27: the New Year
+  // cover, framed on the computer, showed only half the children on phones.)
+  const PHONE = 0.9
+  const anchored = () => {
+    const cx = sx > 0 ? ((at.x / 100) * sx + W / 2) / dw : 0.5
+    const cy = sy > 0 ? ((at.y / 100) * sy + H / 2) / dh : 0.5
+    const kp = Math.max(PHONE / image.width, 1 / image.height) * at.z
+    const pw = image.width * kp
+    const ph = image.height * kp
+    return [
+      pw - PHONE > 0.001 ? clamp(((cx * pw - PHONE / 2) / (pw - PHONE)) * 100) : at.x,
+      ph - 1 > 0.001 ? clamp(((cy * ph - 0.5) / (ph - 1)) * 100) : at.y,
+    ]
+  }
+
   return (
     <div className="crop-screen" role="dialog" aria-label="Frame the cover">
       <header className="topbar">
@@ -109,7 +129,10 @@ export default function CoverFramer({ image, at: start, onCancel, onSave }) {
         <div className="preview-title">Frame the cover</div>
         <button
           className="pill-btn crop-save"
-          onClick={() => onSave([Math.round(at.x), Math.round(at.y), Math.round(at.z * 100) / 100])}
+          onClick={() => {
+            const [x, y] = anchored()
+            onSave([Math.round(x), Math.round(y), Math.round(at.z * 100) / 100])
+          }}
           disabled={!W}
         >
           Use
@@ -133,7 +156,7 @@ export default function CoverFramer({ image, at: start, onCancel, onSave }) {
         <input type="range" min={1} max={MOST} step={0.01} value={at.z} onChange={(e) => zoomTo(Number(e.target.value))} aria-label="Zoom" />
         <Icon name="photo" size={24} />
       </footer>
-      <p className="framer-hint">Pinch or slide to zoom, and drag the photo until the right part is in the window. The front page and the album's tile show it this way.</p>
+      <p className="framer-hint">Pinch or slide to zoom, and drag the photo until the right part is in the window. The front page and the album's tile show it this way, and phones keep the middle of what's in the window.</p>
     </div>
   )
 }
