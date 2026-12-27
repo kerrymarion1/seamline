@@ -468,7 +468,7 @@ export function Mosaic({ albums, images, who, greet, first, news, onNewAlbum, ba
   const rest = banner ? albums : albums.slice(1)
   const { ids, cycle } = lead ? leadOf(lead, images) : { ids: [], cycle: null }
   return (
-    <div className={`mosaic ${lead || banner ? '' : 'bare'}`}>
+    <div className={`mosaic ${lead || banner ? "" : "bare"} ${banner?.quiet ? "quiet" : ""}`}>
       <header className="mo-head">
         <span className="mo-brand">
           <Logo />
