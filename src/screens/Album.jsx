@@ -27,7 +27,7 @@ import Sheet from '../components/Sheet'
 import TagSheet from '../components/TagSheet'
 import { findDuplicates } from '../lib/dupes'
 import { fetchSeen, markSeen, seenTime } from '../lib/seen'
-import { buzz, celebrateAdded, reactionFxOn } from '../lib/feedback'
+import { buzz, celebrateAdded } from '../lib/feedback'
 import { HOLIDAYS, holidayAlbumId, holidayById, holidayNow, holidayYears } from '../lib/holidays'
 import { editPhoto } from '../lib/edit'
 import { clock, countText, importFile, importMedia, isVideo } from '../lib/images'
@@ -128,7 +128,6 @@ export default function Album({ albumId }) {
   const [shooting, setShooting] = useState(false) // the in-app camera is open
   const [cropping, setCropping] = useState(null) // { busy, error } while turning or cropping the photo being looked at
   const [framing, setFraming] = useState(false) // choosing how the cover sits on the front page
-  const [replayFx, setReplayFx] = useState(null) // { photo, n }: play that photo's reactions again
   const [picking, setPicking] = useState(false) // the whole row of reactions is out, to choose from
   const [coverSheet, setCoverSheet] = useState(false) // the covers this photo can be, and its framing
   const [moveMode, setMoveMode] = useState(true) // To album: move them (true) or keep a copy here too
@@ -1032,6 +1031,20 @@ export default function Album({ albumId }) {
               )}
             </span>
           </header>
+          {/* Who added it and when, up top (Kerry: "Put who it was added by up
+              top"). Slides in afresh for each photo. */}
+          {(adder || addedOn) && (
+            <div className="viewer-meta viewer-top" key={viewing}>
+              <span className="added-line">
+                {adder && <Avatar person={adder} size={20} />}
+                <span>
+                  {adder ? <>Added by <b>{adder.name?.split(' ')[0]}</b></> : 'Added'}
+                  {addedOn && <i className="added-when">{addedOn}</i>}
+                  {takenOn && <i className="added-when">taken {takenOn}</i>}
+                </span>
+              </span>
+            </div>
+          )}
           <PhotoPager
             slides={shown.map((id) => ({ key: id, src: images[id].url, poster: images[id].previewUrl, video: isVideo(images[id]) }))}
             index={shown.indexOf(viewing)}
@@ -1049,7 +1062,6 @@ export default function Album({ albumId }) {
                 reactions={othersReacted}
                 people={people}
                 token={`${album.id}:${viewing}`}
-                replay={replayFx?.photo === viewing ? replayFx.n : 0}
                 nameOf={nameOf}
               />
             )}
@@ -1082,28 +1094,12 @@ export default function Album({ albumId }) {
                     {picking ? <Icon name="close" size={14} /> : <Icon name="plus" size={14} />} {picking ? 'Close' : 'React'}
                   </button>
                 </div>
-                {othersReacted.some((h) => !isGreeting(h.emoji)) && reactionFxOn() && (
-                  <button className="replay-fx" onClick={() => setReplayFx((r) => ({ photo: viewing, n: (r?.photo === viewing ? r.n : 0) + 1 }))}>
-                    Play the reactions again
-                  </button>
-                )}
               </div>
             )}
-            {/* Who added it and when, then who has seen it (a pair of eyes and
-                their names; a tap lists them with times). Slides in afresh for
-                each photo. */}
-            {(adder || addedOn || seenHere.length > 0) && (
+            {/* Who has seen it (a pair of eyes and their names; a tap lists them
+                with times). Who added it is up top. */}
+            {seenHere.length > 0 && (
               <div className="viewer-meta" key={viewing}>
-                {(adder || addedOn) && (
-                  <span className="added-line">
-                    {adder && <Avatar person={adder} size={20} />}
-                    <span>
-                      {adder ? <>Added by <b>{adder.name?.split(' ')[0]}</b></> : 'Added'}
-                      {addedOn && <i className="added-when">{addedOn}</i>}
-                      {takenOn && <i className="added-when">taken {takenOn}</i>}
-                    </span>
-                  </span>
-                )}
                 {seenHere.length > 0 && (
                   <button className="seen-by" onClick={() => setSeenList(true)} aria-label={`Seen by ${seenHere.map((r) => nameOf(r.user_id)).join(', ')}`}>
                     <Eyes size={17} />

@@ -1524,11 +1524,18 @@ select.field { appearance: none; -webkit-appearance: none; }
 .viewer { padding-top: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
 .viewer > .topbar { position: sticky; top: 0; z-index: 2; height: calc(56px + var(--safe-t)); padding-top: var(--safe-t); background: var(--bg); }
 .viewer > .viewer-body { flex: 1 0 auto; min-height: max(280px, calc(100svh - var(--safe-t) - 168px)); }
-.viewer > .viewer-notes { flex: none; max-height: none; overflow: visible; }
+.viewer > .viewer-notes { flex: none; max-height: none; overflow: visible; padding-bottom: calc(var(--safe-b) + 22px); }
+/* Who added it, just under the bar (see Album.jsx). */
+.viewer > .viewer-top { flex: none; padding: 2px 16px 8px; }
 /* Top right: save to phone, and remove. The title stays centred over two. */
 .viewer-tools { flex: none; display: flex; }
 .viewer > .topbar:has(.viewer-tools > :nth-child(2)) .preview-title { padding-left: 40px; }
-.viewer > .topbar:has(.viewer-tools > :nth-child(3)) .preview-title { padding-left: 80px; }
+/* Three tools (a video, say, with its length in the title): one line on a
+   phone too, the size shortened with "…" rather than wrapping. */
+.viewer > .topbar:has(.viewer-tools > :nth-child(3)) .preview-title { min-width: 0; padding-left: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 560px) {
+  .viewer > .topbar:has(.viewer-tools > :nth-child(3)) .preview-title { padding-left: 80px; }
+}
 /* Four tools leave little room on a phone: the size gives way, never the tools. */
 .viewer > .topbar:has(.viewer-tools > :nth-child(4)) .preview-title { min-width: 0; padding-left: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 560px) {
