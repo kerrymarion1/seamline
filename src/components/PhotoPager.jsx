@@ -1,22 +1,62 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { attachZoom } from '../lib/zoom'
+import { isSideways, keepUpright, letTurn, onTurn } from '../lib/orientation'
 import Icon from './Icon'
 
 // Full-size photos side by side: swipe left or right to move between them.
 // Arrow keys and on-screen arrows do the same where there is no touch screen.
 // The photo in view can be zoomed: pinch, double-tap, or the mouse wheel.
 // slides: [{ key, src, alt }], or for a video { key, src, poster, video: true }
-export default function PhotoPager({ slides, index, onIndex }) {
+// `children` are laid over the photo (the reactions playing, say).
+// `onDoubleTap(x, y)` (the point, within the viewer) has a double-tap on the
+// photo; pinching still zooms.
+export default function PhotoPager({ slides, index, onIndex, onDoubleTap, children }) {
   const strip = useRef(null)
   const reported = useRef(null) // the index this component last announced itself
   const zoom = useRef(null)
 
+  // Read through a ref, so the latest handler runs without re-attaching.
+  const tapped = useRef(onDoubleTap)
+  tapped.current = onDoubleTap
   useEffect(() => {
-    zoom.current = attachZoom(strip.current)
+    const el = strip.current
+    zoom.current = attachZoom(el, {
+      // Without a handler (the shared page), a double-tap zooms as before.
+      onDoubleTap: (px, py) => {
+        if (!tapped.current) return false
+        const r = el.getBoundingClientRect()
+        tapped.current(px - r.left, py - r.top)
+      },
+    })
     return () => zoom.current.detach()
   }, [])
   // Moving to another photo puts the last one back to its full view.
   useEffect(() => zoom.current?.reset(), [index])
+
+  // A video in view: the phone may turn (lib/orientation.js), and turning it
+  // sideways opens the video full screen; upright again closes it. Browsers
+  // let a page go full screen as the phone turns, without a tap.
+  const onVideo = !!slides[index]?.video
+  useEffect(() => {
+    if (!onVideo) return
+    letTurn()
+    const turned = () => {
+      const video = strip.current?.querySelector('.current video')
+      const full = document.fullscreenElement ?? document.webkitFullscreenElement
+      if (isSideways() && video && !full) {
+        const ask = video.requestFullscreen?.bind(video) ?? video.webkitRequestFullscreen?.bind(video)
+        Promise.resolve(ask?.({ navigationUI: 'hide' }))
+          .catch(() => video.webkitEnterFullscreen?.())
+      } else if (!isSideways() && full) {
+        ;(document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document)?.catch?.(() => {})
+      }
+    }
+    const stop = onTurn(turned)
+    return () => {
+      stop()
+      keepUpright()
+    }
+  }, [onVideo, index])
 
   // Jump to the photo that was opened. Skipped when the change came from the
   // viewer's own swipe, which is already heading there.
@@ -83,6 +123,7 @@ export default function PhotoPager({ slides, index, onIndex }) {
           <Icon name="back" />
         </button>
       )}
+      {children}
     </div>
   )
 }
