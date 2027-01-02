@@ -1540,6 +1540,12 @@ select.field { appearance: none; -webkit-appearance: none; }
 .viewer-caption > button, .viewer-caption > span:not(.hearts) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; color: var(--text); font: inherit; }
 /* Who added it, just under the bar (see Album.jsx). */
 .viewer > .viewer-top { flex: none; padding: 2px 16px 8px; }
+/* Under the bar, who added it, the photo and the rows below sit together in
+   the middle of the screen, so swiping from a wide photo to a tall one keeps
+   them centred instead of all jumping to the top (Kerry, 2027-01-01). The
+   auto margins share out only spare room: with long comments it scrolls. */
+.viewer > .topbar + * { margin-top: auto; }
+.viewer > .viewer-notes { margin-bottom: auto; }
 /* Top right: save to phone, and remove. The title stays centred over two. */
 .viewer-tools { flex: none; display: flex; }
 .viewer > .topbar:has(.viewer-tools > :nth-child(2)) .preview-title { padding-left: 40px; }
