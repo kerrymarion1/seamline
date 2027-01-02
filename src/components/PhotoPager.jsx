@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { attachZoom } from '../lib/zoom'
+import { isSideways, keepUpright, letTurn, onTurn } from '../lib/orientation'
 import Icon from './Icon'
 
 // Full-size photos side by side: swipe left or right to move between them.
@@ -31,6 +32,31 @@ export default function PhotoPager({ slides, index, onIndex, onDoubleTap, childr
   }, [])
   // Moving to another photo puts the last one back to its full view.
   useEffect(() => zoom.current?.reset(), [index])
+
+  // A video in view: the phone may turn (lib/orientation.js), and turning it
+  // sideways opens the video full screen; upright again closes it. Browsers
+  // let a page go full screen as the phone turns, without a tap.
+  const onVideo = !!slides[index]?.video
+  useEffect(() => {
+    if (!onVideo) return
+    letTurn()
+    const turned = () => {
+      const video = strip.current?.querySelector('.current video')
+      const full = document.fullscreenElement ?? document.webkitFullscreenElement
+      if (isSideways() && video && !full) {
+        const ask = video.requestFullscreen?.bind(video) ?? video.webkitRequestFullscreen?.bind(video)
+        Promise.resolve(ask?.({ navigationUI: 'hide' }))
+          .catch(() => video.webkitEnterFullscreen?.())
+      } else if (!isSideways() && full) {
+        ;(document.exitFullscreen ?? document.webkitExitFullscreen)?.call(document)?.catch?.(() => {})
+      }
+    }
+    const stop = onTurn(turned)
+    return () => {
+      stop()
+      keepUpright()
+    }
+  }, [onVideo, index])
 
   // Jump to the photo that was opened. Skipped when the change came from the
   // viewer's own swipe, which is already heading there.

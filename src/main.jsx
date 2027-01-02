@@ -20,6 +20,7 @@ import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import { unlockAudio } from './lib/chime'
 import { startPersistence } from './lib/persist'
+import { keepUpright } from './lib/orientation'
 import { registerSW } from 'virtual:pwa-register'
 
 startPersistence()
@@ -27,6 +28,10 @@ startPersistence()
 // With automatic updates on, this reloads the page once when a newly
 // published version has finished downloading.
 registerSW({ immediate: true })
+
+// The installed app may turn (for videos, full screen sideways) but holds
+// itself upright otherwise; see lib/orientation.js.
+keepUpright()
 
 // iOS Safari ignores the viewport zoom lock; stop page pinch-zoom here.
 document.addEventListener('gesturestart', (e) => e.preventDefault())

@@ -26,7 +26,9 @@ export default defineConfig(({ mode }) => ({
         short_name: 'Hugpix',
         description: 'Photo albums, shared with family and friends.',
         display: 'standalone',
-        orientation: 'portrait',
+        // Any way up, so a video can go full screen sideways; the app holds
+        // itself upright everywhere else (src/lib/orientation.js).
+        orientation: 'any',
         start_url: '/',
         background_color: '#0E0E10',
         theme_color: '#0E0E10',
