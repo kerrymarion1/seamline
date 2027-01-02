@@ -1093,23 +1093,14 @@ export default function Album({ albumId }) {
                   <button className={`chip small react-btn ${picking ? 'on' : ''}`} onClick={() => setPicking((p) => !p)} aria-expanded={picking}>
                     {picking ? <Icon name="close" size={14} /> : <Icon name="plus" size={14} />} {picking ? 'Close' : 'React'}
                   </button>
+                  {/* Who has seen it: just the eyes here (Kerry: "just have the
+                      eyeball next to the react pill"); a tap lists them with times. */}
+                  {seenHere.length > 0 && (
+                    <button className="seen-eye" onClick={() => setSeenList(true)} aria-label={`Seen by ${seenHere.map((r) => nameOf(r.user_id)).join(', ')}`}>
+                      <Eyes size={20} />
+                    </button>
+                  )}
                 </div>
-              </div>
-            )}
-            {/* Who has seen it (a pair of eyes and their names; a tap lists them
-                with times). Who added it is up top. */}
-            {seenHere.length > 0 && (
-              <div className="viewer-meta" key={viewing}>
-                {seenHere.length > 0 && (
-                  <button className="seen-by" onClick={() => setSeenList(true)} aria-label={`Seen by ${seenHere.map((r) => nameOf(r.user_id)).join(', ')}`}>
-                    <Eyes size={17} />
-                    <span>
-                      {seenHere.length <= 2
-                        ? seenHere.map((r) => nameOf(r.user_id).split(' ')[0]).join(' and ')
-                        : `${seenHere.slice(0, 2).map((r) => nameOf(r.user_id).split(' ')[0]).join(', ')} +${seenHere.length - 2}`}
-                    </span>
-                  </button>
-                )}
               </div>
             )}
             {/* Where it was taken: a tap shows it on the map. (Who is in it is

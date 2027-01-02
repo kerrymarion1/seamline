@@ -4417,6 +4417,9 @@ span.bubble-face:empty { visibility: hidden; }
 /* Under a photo: who else has seen it; a tap lists them with the times. */
 .seen-by { align-self: center; display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 3px 4px; border-radius: 14px; color: var(--text-2); font-size: 12.5px; }
 .seen-by:active { background: var(--surface-2); }
+/* The viewer's eyes, beside the React pill: who has seen it, on a tap. */
+.seen-eye { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--text-2); }
+.seen-eye:active { background: var(--surface-2); }
 .seen-faces { display: inline-flex; }
 .seen-faces .avatar { box-shadow: 0 0 0 2px var(--bg); }
 .seen-faces .avatar + .avatar { margin-left: -6px; }
