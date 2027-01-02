@@ -1529,7 +1529,11 @@ select.field { appearance: none; -webkit-appearance: none; }
 .viewer-tools { flex: none; display: flex; }
 .viewer > .topbar:has(.viewer-tools > :nth-child(2)) .preview-title { padding-left: 40px; }
 .viewer > .topbar:has(.viewer-tools > :nth-child(3)) .preview-title { padding-left: 80px; }
-.viewer > .topbar:has(.viewer-tools > :nth-child(4)) .preview-title { padding-left: 90px; font-size: 14px; white-space: nowrap; }
+/* Four tools leave little room on a phone: the size gives way, never the tools. */
+.viewer > .topbar:has(.viewer-tools > :nth-child(4)) .preview-title { min-width: 0; padding-left: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 560px) {
+  .viewer > .topbar:has(.viewer-tools > :nth-child(4)) .preview-title { padding-left: 132px; }
+}
 /* Under the photo, in order: the reactions; who added it, when, and who has
    seen it (one quiet line); who is in it and where; the caption and
    comments; then one row of things to do, and one for the covers. */
