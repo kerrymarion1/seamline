@@ -1000,13 +1000,23 @@ export default function Album({ albumId }) {
       )}
 
       {viewed && (
-        <div className="viewer">
+        <div className="viewer" style={{ '--aspect': viewed.width > 0 && viewed.height > 0 ? viewed.width / viewed.height : 1 }}>
+          {/* The photo's shape (--aspect) sizes its area, so nothing is left above
+              or below it (see .viewer > .viewer-body in styles.css). */}
           <header className="topbar">
             <button className="icon-btn" onClick={close} aria-label="Close photo">
               <Icon name="close" />
             </button>
-            <div className="preview-title">
-              {viewed.width} × {viewed.height}{isVideo(viewed) && ` · ${clock(viewed.duration)}`}
+            {/* The caption's place (Kerry: "the dimensions are not needed at the
+                top. That should be the caption spot"): one line, a tap edits it. */}
+            <div className="preview-title viewer-caption">
+              {captions[viewing] && writingHere !== 'caption' && (
+                limited ? (
+                  <span title={captions[viewing]}>{captions[viewing]}</span>
+                ) : (
+                  <button title={captions[viewing]} onClick={() => setWriting({ kind: 'caption', photo: viewing })}>{captions[viewing]}</button>
+                )
+              )}
               {hearts.byItem[viewing] > 0 && <span className="hearts inline"><Icon name="heart" size={13} /> {hearts.byItem[viewing]}</span>}
             </div>
             <span className="viewer-tools">
@@ -1111,14 +1121,6 @@ export default function Album({ albumId }) {
                   <Icon name="pin" size={14} /> <span>{placeHere.name ?? named[viewing] ?? 'On the map'}</span>
                 </button>
               </div>
-            )}
-            {/* The caption, when there is one: a tap edits it. */}
-            {captions[viewing] && writingHere !== 'caption' && (
-              limited ? (
-                <p className="caption">{captions[viewing]}</p>
-              ) : (
-                <button className="caption" onClick={() => setWriting({ kind: 'caption', photo: viewing })}>{captions[viewing]}</button>
-              )
             )}
             {/* The family's comments, as threads: each with Reply, and reactions of its own. */}
             {thread.length > 0 && (

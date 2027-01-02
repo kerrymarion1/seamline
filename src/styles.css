@@ -1523,8 +1523,21 @@ select.field { appearance: none; -webkit-appearance: none; }
    it follow, and scroll up into view. */
 .viewer { padding-top: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
 .viewer > .topbar { position: sticky; top: 0; z-index: 2; height: calc(56px + var(--safe-t)); padding-top: var(--safe-t); background: var(--bg); }
-.viewer > .viewer-body { flex: 1 0 auto; min-height: max(280px, calc(100svh - var(--safe-t) - 168px)); }
+/* The photo's area is the photo's own shape, as wide as the screen, but never
+   taller than leaves room for the bar, who added it, the reactions and the row
+   of things to do (about 230px): so who added it sits right on top of the
+   picture and a wide video fits with everything else, with no scrolling
+   (Kerry, 2027-01-01). A long caption or comments still scroll up below. */
+.viewer > .viewer-body {
+  flex: none;
+  min-height: 0;
+  height: min(calc(100vw / var(--aspect, 1)), max(240px, calc(100svh - var(--safe-t) - var(--safe-b) - 230px)));
+  transition: height 0.25s var(--spring);
+}
 .viewer > .viewer-notes { flex: none; max-height: none; overflow: visible; padding-bottom: calc(var(--safe-b) + 22px); }
+/* The caption at the top, in the size's old place: one line, cut with "…". */
+.viewer > .topbar .viewer-caption { min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viewer-caption > button, .viewer-caption > span:not(.hearts) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; color: var(--text); font: inherit; }
 /* Who added it, just under the bar (see Album.jsx). */
 .viewer > .viewer-top { flex: none; padding: 2px 16px 8px; }
 /* Top right: save to phone, and remove. The title stays centred over two. */
